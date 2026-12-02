@@ -24,13 +24,17 @@ npx lerna publish from-git
 
 ## Working in dotpi-tools
 
+One can use an npm link in order to use the current version of `dotpi-tools`. In the root of the repository, run:
+
 ```shell
 npm link
 ```
 
+It might be necessary to run it again after an update of the repository or an `npm install`.
+
 ## Working on functions
 
-With `watch` and `rsync` installed on the developer's machine, on can update the functions on a dotpi machine.
+With `watch` and `rsync` installed on the developer's machine, one can update the functions on a dotpi machine.
 
 ```shell
 cd 'dotpi-tools/dotpi_root/share/dotpi_functions'
