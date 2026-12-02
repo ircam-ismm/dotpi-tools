@@ -22,6 +22,12 @@ In order to publish an already committed version use:
 npx lerna publish from-git
 ```
 
+## Working in dotpi-tools
+
+```shell
+npm link
+```
+
 ## Working on functions
 
 With `watch` and `rsync` installed on the developer's machine, on can update the functions on a dotpi machine.
