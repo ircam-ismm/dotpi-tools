@@ -103,7 +103,7 @@ export async function install(modules = [], {
         verbose: (verbose === 'full' ? 'full' : 'none'),
         // full install with postinstall scripts for each request
       })`
-        ${pnpmExecutable} install
+        ${pnpmExecutable} add
             --prod
             --dangerously-allow-all-builds
             --
