@@ -6,7 +6,6 @@ import * as echo from '@dotpi/javascript/echo.js';
 
 import { installCommandDefine } from '@dotpi/module/install.js';
 import { uninstallCommandDefine } from '@dotpi/module/uninstall.js';
-import { createConfigCommandDefine } from '@dotpi/module/createConfig.js';
 
 import { program } from 'commander';
 
@@ -17,7 +16,6 @@ if(!await pnpmResolveInPath()) {
 
 installCommandDefine({ program });
 uninstallCommandDefine({ program });
-createConfigCommandDefine({ program });
 
 program.parse();
 

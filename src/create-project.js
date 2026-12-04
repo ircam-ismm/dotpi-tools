@@ -8,9 +8,6 @@ import chalk from 'chalk';
 
 import * as echo from '@dotpi/javascript/echo.js';
 import * as bash from '@dotpi/javascript/bash.js';
-import { install as moduleInstall } from '@dotpi/module/install.js';
-import { createConfig as moduleCreateConfig } from '@dotpi/module/createConfig.js';
-import { definitionGet as moduleDefinitionGet } from '@dotpi/module/definition.js';
 
 import {
   title,
@@ -473,8 +470,8 @@ export async function persistProject(data, mocks = null) {
   title(`Project ${projectName} successfully created!`);
 }
 
-export async function installModulesInProject(data) {
-  title('Install modules in project');
+export async function generateConfigFilesInProject(data) {
+  title('Generate configuration files in project');
 
   const dotpiRoot = DOTPI_ROOT;
   const dotpiInit = await bash.dotpiInitSourceFileGet({ dotpiRoot });
@@ -491,26 +488,23 @@ export async function installModulesInProject(data) {
     variable: 'dotpi_module_install',
   });
 
-  await moduleInstall(modules, {
-    dotpiRoot,
-    prefix: projectPath,
-    verbose: 'short',
-  })
+  for (let module of modules) {
+    switch (module) {
+      case '@dotpi/led-module': {
+        echo.info(`Generating ${module} configuration in ${projectPath}`);
+        const configuration = await import('@dotpi/led-configuration');
+        const projectConfiguration = await configuration.createConfig({
+          dotpiRoot,
+          project: projectPath,
+          verbose: 'short',
+        })
+        break;
+      }
 
-}
-
-export async function generateConfigFilesInProject(data) {
-  title('Generate config files for modules in project');
-
-  const dotpiRoot = DOTPI_ROOT;
-  const { projectName } = data;
-  const projectPath = path.join(CWD, projectName);
-
-  await moduleCreateConfig({
-    dotpiRoot,
-    prefix: projectPath,
-    verbose: 'short',
-  })
+      default:
+        break;
+    }
+  }
 
 }
 
@@ -536,7 +530,6 @@ export default async function createProject() {
     await injectUtilityFiles(data);
     await persistProject(data);
 
-    await installModulesInProject(data);
     await generateConfigFilesInProject(data);
 
     title('Configure local machine for project');
