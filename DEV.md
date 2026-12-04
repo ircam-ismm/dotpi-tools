@@ -16,6 +16,12 @@ When it fails for some reason, be sure to first log into your NPM account:
 npm login
 ```
 
+To publish a package for the first time, it might be necessary to make it public. In the root on the repository:
+
+```shell
+npm config set access public
+```
+
 In order to publish an already committed version use:
 
 ```shell
