@@ -8,14 +8,12 @@ After=bluetooth.target pipewire.service
 [Service]
 Type=exec
 User=pi
-
+Nice=10
 ExecStart=/opt/dotpi/share/dotpi_audio_bluetooth/dotpi_audio_bluetooth_command
 
 Restart=always
-
 # wait before restarting
 RestartSec=5s
-
 # Do not stop to try restarting service
 StartLimitBurst=0
 

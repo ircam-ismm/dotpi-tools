@@ -4,6 +4,7 @@ After=avahi-daemon.service
 
 [Service]
 Type=exec
+Nice=10
 ExecStart=/opt/dotpi/lib/dotpi_modules/@dotpi/avahi-monitor-module/dotpi-avahi-monitor-command
 Restart=always
 
