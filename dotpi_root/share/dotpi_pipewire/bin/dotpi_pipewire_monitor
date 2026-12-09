@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+
+import * as echo from '@dotpi/javascript/echo.js';
+
+import { pipewireDump } from '../src/pipewireDump.js';
+import { pipewireRelink } from '../src/pipewireRelink.js';
+
+const sleepDuration = 10; // in seconds
+
+if (process.getuid() === 0) {
+  echo.error('This script must not be run as root');
+  process.exit(1);
+}
+
+for (; ;) {
+  try {
+    const pipewireData = await pipewireDump();
+    await pipewireRelink(pipewireData);
+  } catch (error) {
+    echo.error('Error in pipewire monitor:', error.message, error);
+  }
+  await new Promise(resolve => setTimeout(resolve, sleepDuration * 1e3));
+}

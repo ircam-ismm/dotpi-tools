@@ -8,13 +8,12 @@ After=pipewire.service
 [Service]
 Type=exec
 
-ExecStart=/opt/dotpi/share/dotpi_pipewire/systemd/dotpi_pipewire_command
+Nice=10
+ExecStart=/opt/dotpi/share/dotpi_pipewire/bin/dotpi_pipewire_monitor
 
 Restart=always
-
 # wait before restarting
 RestartSec=10s
-
 # Do not stop to try restarting service
 StartLimitBurst=0
 

@@ -1,28 +1,38 @@
-#!/usr/bin/env node
-
-// @TODO: use a proper pipewire lua script that automatically runs
-// whenever the default audio output is restored
+import * as echo from '@dotpi/javascript/echo.js';
 
 import util from 'node:util';
 import child_process from 'node:child_process';
+
+import { pipewireDump } from './pipewireDump.js';
+
 const exec = util.promisify(child_process.exec);
 
-let pipewireData = null;
-async function pipewireRelink() {
+export async function pipewireRelink({
+  pipewireData = null,
+} = {}) {
+  echo.info('pipewireRelink: checking pipewire service status...');
 
   try {
-    const { stdout, stderr } = await exec('pw-dump');
-    // console.log('pw-dump stdout:', stdout);
-    if(stderr) {
-      console.warn('pw-dump stderr:', stderr);
+    const { error, stdout, stderr } = await exec('systemctl --user is-active "pipewire"');
+    if(error && error.code !== 0
+      || stdout.trim() !== 'active') {
+      echo.warning('pipewireRelink: pipewire service is not active');
+      return 1;
     }
-
-    pipewireData = JSON.parse(stdout);
-
   } catch (error) {
-    console.error('Error with pw-dump:', error.message, error);
-    process.exit(1);
+    echo.error('pipewireRelink: systemctl error:', error.message, error);
+    return 1;
   }
+
+  if (!pipewireData) {
+    try {
+      pipewireData = await pipewireDump();
+    } catch (error) {
+      echo.error('pipewireRelink: pipewireDump error:', error.message, error);
+      return 2;
+    }
+  }
+
   const playbackNodes = pipewireData.filter( (e) => {
     return e.type === "PipeWire:Interface:Node"
       && e.info
@@ -34,7 +44,7 @@ async function pipewireRelink() {
   if (playbackNodes.length === 0) {
     // console.warn('pipewireRelink: no playback node');
     // no error
-    process.exit(0);
+    return 0;
   }
 
   const outputNodes = pipewireData.filter( (e) => {
@@ -46,12 +56,12 @@ async function pipewireRelink() {
   });
 
   if (outputNodes.length === 0) {
-    console.warn('pipewireRelink: no output node');
+    echo.warning('pipewireRelink: no output node');
     // no error
-    process.exit(0);
+    return 0;
   }
   else if (outputNodes.length > 1) {
-    console.warn('pipewireRelink: multiple output nodes');
+    echo.warning('pipewireRelink: multiple output nodes');
   }
 
   for(let p = 0; p < playbackNodes.length; ++p) {
@@ -74,13 +84,5 @@ async function pipewireRelink() {
     }
   }
 
-  process.exit(0);
-
+  return 0;
 }
-
-pipewireRelink();
-
-
-
-
-

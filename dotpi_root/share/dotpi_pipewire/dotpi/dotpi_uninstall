@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# drop sudo privileges
+if [[ "$USER" == "root" ]]; then
+  if [[ -n "$SUDO_USER" ]] ; then
+    user="$SUDO_USER"
+  else
+    FIRSTUSER="$(getent passwd 1000 | cut -d: -f1)"
+    user="${FIRSTUSER:-pi}"
+  fi
+  sudo -u "${user}" "$0" "$@"
+  exit $?
+fi
+
+sudo dotpi service_uninstall --user "dotpi-pipewire-monitor.service"

@@ -4,6 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "postinstall": "dotpi_install"
+    "postinstall": "./dotpi/dotpi_install",
+    "preuninstall": "./dotpi/dotpi_uninstall"
+  },
+  "dependencies": {
+    "@dotpi/javascript": "^1.7.0"
   }
 }
