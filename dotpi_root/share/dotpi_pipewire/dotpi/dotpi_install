@@ -15,4 +15,12 @@ fi
 local_file="$(dotpi readlink_follow "$0")"
 local_path="$(dirname -- "$local_file")"
 
-sudo dotpi service_install --user "${local_path}/../systemd/dotpi-pipewire-monitor.service"
+# Since Debian 13 Trixie, pipewire automatically relinks outputs to default sink
+# when it changes
+
+# # Use dotpi-pipewire-monitor.service to link to multiple sinks
+# sudo dotpi service_install --user "${local_path}/../systemd/dotpi-pipewire-monitor.service"
+
+# Until at least Debian 13 Trixie, volume may be wrong after wireplumber starts.
+# Use dotpi-wireplumber-monitor.service to fix volume after wireplumber starts.
+sudo dotpi service_install --user "${local_path}/../systemd/dotpi-wireplumber-monitor.service"

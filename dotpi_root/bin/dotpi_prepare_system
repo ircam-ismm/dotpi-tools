@@ -341,18 +341,6 @@ sudo systemd-run --quiet --pipe --wait --collect --machine="${regular_user}@" --
     # do not exit
   }
 
-  # wait for pipewire Master volume to be available
-  (( i_max = 60 ))
-  (( i = 0 ))
-  while ! amixer sget -- Master > /dev/null 2>&1 ; do
-    sleep 1
-    (( i++ ))
-    if (( i > i_max )) ; then
-      dotpi echo_error "Error while waiting for pipewire Master volume to be available"
-      break
-    fi
-  done
-
   # hardware and software audio device initialisation
   dotpi echo_info "Initialise audio device"
   dotpi audio_device_init || {

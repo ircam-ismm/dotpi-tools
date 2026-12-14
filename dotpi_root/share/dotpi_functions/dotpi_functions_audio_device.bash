@@ -473,6 +473,20 @@ _dotpi_audio_device_volume_set_alsa() (
     --value "$volume"
 )
 
+dotpi_audio_device_wait() (
+  # wait for wireplumber default sink to be available
+  (( i_max = 10 ))
+  (( i = 0 ))
+  while ! wpctl inspect @DEFAULT_AUDIO_SINK@ > /dev/null 2>&1 ; do
+    sleep 1
+    (( i++ ))
+    if (( i > i_max )) ; then
+      dotpi echo_error "Error while waiting for wireplumber default sink to be available"
+      return 1
+    fi
+  done
+)
+
 dotpi_audio_device_init() (
 
   if [[ -z "$dotpi_audio_device" ]] ; then
@@ -590,7 +604,12 @@ dotpi_audio_device_volume_set() (
     return 1
   fi
 
-  amixer -D default sset -- Master "$volume" || {
+  if ! dotpi_audio_device_wait ; then
+    dotpi_echo_error "Error while waiting for audio device to be available"
+    return 2
+  fi
+
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ "$volume" || {
     error_code=$?
     dotpi_echo_error "Unable to set volume to ${volume}"
     return "$error_code"

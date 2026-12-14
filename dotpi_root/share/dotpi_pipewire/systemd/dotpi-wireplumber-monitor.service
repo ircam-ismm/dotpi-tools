@@ -1,0 +1,16 @@
+[Unit]
+Description=dotpi pipewire audio daemon
+Requires=wireplumber.service
+After=wireplumber.service
+
+# TODO: stop on system stop
+
+[Service]
+Type=oneshot
+
+Nice=10
+ExecStart=/opt/dotpi/share/dotpi_pipewire/bin/dotpi_wireplumber_monitor
+
+
+[Install]
+WantedBy=wireplumber.service

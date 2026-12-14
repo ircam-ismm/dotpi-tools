@@ -1,0 +1,35 @@
+#!/usr/bin/bash
+
+# In some cases, there is a mismatch between pipewire and wireplumber
+# default sink volume.
+#
+# It seems to happen when wireplumber starts or restarts
+# It might happen more after the volume has been set through alsa
+# (amixer or alsamixer), like:
+#   amixer sset Master 50%
+
+
+echo "[$(date)] wireplumber started"
+
+if ! dotpi audio_device_wait ; then
+  dotpi echo_error "Error while waiting for audio device to be available"
+  exit 1
+fi
+
+volume="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | perl -nle '{
+  if (/Volume:\s*([0-9.]+)/) { print $1 * 100 }
+}')"
+
+if [[ -z "$volume" ]] ; then
+  dotpi echo_error "Error while getting default audio sink volume"
+  exit 2
+fi
+
+# avoid clipping
+if (( volume > 0 )); then
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ '1%+'
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ '1%-'
+else
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ '1%-'
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ '1%+'
+fi
