@@ -98,7 +98,7 @@ export async function configureProject(data, mocks = null) {
       name: 'audioDevice',
       message: `Choose your audio device.
   > Select 'default' to keep all the default devices (eg. headphones, HDMI).
-  > Select 'none' to keep only automatically configured devices (e.g. USB, raspiaudio mic+ v3).
+  > Select 'none' to keep only automatically configured devices (e.g. USB, bluetooth, raspiaudio mic+ v3).
   > Select a specific device to keep only this one, and to configure it.
 `,
       choices: readBashArray('dotpi_audio_device_supported').map(s => ({ title: s, value: s })),
