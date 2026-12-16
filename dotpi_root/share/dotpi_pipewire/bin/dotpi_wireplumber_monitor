@@ -17,8 +17,10 @@ if ! dotpi audio_device_wait ; then
 fi
 
 volume="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | perl -nle '{
-  if (/Volume:\s*([0-9.]+)/) { print $1 * 100 }
+  if (/Volume:\s*([0-9.]+)/) { print int($1 * 100 + 0.5) }
 }')"
+
+echo "[$(date)] default audio sink volume: $volume"
 
 if [[ -z "$volume" ]] ; then
   dotpi echo_error "Error while getting default audio sink volume"
@@ -26,7 +28,7 @@ if [[ -z "$volume" ]] ; then
 fi
 
 # avoid clipping
-if (( volume > 0 )); then
+if (( volume < 50 )); then
   wpctl set-volume @DEFAULT_AUDIO_SINK@ '1%+'
   wpctl set-volume @DEFAULT_AUDIO_SINK@ '1%-'
 else

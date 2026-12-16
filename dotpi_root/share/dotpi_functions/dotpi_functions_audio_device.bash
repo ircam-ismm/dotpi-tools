@@ -477,7 +477,10 @@ dotpi_audio_device_wait() (
   # wait for wireplumber default sink to be available
   (( i_max = 10 ))
   (( i = 0 ))
-  while ! wpctl inspect @DEFAULT_AUDIO_SINK@ > /dev/null 2>&1 ; do
+  # wait for the default audio sink that is not dummy (auto_null)
+  while ! wpctl inspect @DEFAULT_AUDIO_SINK@ > /dev/null 2>&1 \
+      || wpctl inspect @DEFAULT_AUDIO_SINK@ 2> /dev/null | grep 'node.name = "auto_null"' > /dev/null 2>&1 \
+      ; do
     sleep 1
     (( i++ ))
     if (( i > i_max )) ; then
